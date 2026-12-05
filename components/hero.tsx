@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import Grainient from "./Grainient";
 import "./Grainient.css";
+import "./hero-phone.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -59,7 +60,7 @@ export function Hero() {
             <motion.h1
               id="hero-heading"
               {...fadeUp(0)}
-              className="text-balance text-[clamp(2rem,1.25rem+2.2vw,3.35rem)] font-medium leading-[0.9] tracking-[-0.03em] text-white"
+              className="text-balance text-[clamp(1.8rem,1.1rem+2vw,3.35rem)] font-medium leading-[0.9] tracking-[-0.03em] text-white"
             >
               <span className="block">Your dental studio,</span>
               <span className="mt-[-0.12em] block">
@@ -72,7 +73,7 @@ export function Hero() {
 
             <motion.p
               {...fadeUp(0.12)}
-              className="mt-7 mx-auto max-w-[52ch] text-pretty text-[clamp(0.8125rem,0.8rem+0.5vw,1rem)] leading-[1.35] text-[#B7D0D1] sm:mx-0"
+              className="hero-subtitle mt-6 mx-auto max-w-[52ch] text-pretty text-[clamp(0.8125rem,0.8rem+0.5vw,1rem)] leading-[1.35] text-[#B7D0D1] sm:mx-0"
             >
               Architectural design for clinic revamps, clinical equipment
               sourcing, complete rebranding, and bespoke websites — brought
@@ -81,19 +82,19 @@ export function Hero() {
 
             <motion.div
               {...fadeUp(0.18)}
-              className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:justify-start"
+              className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start"
             >
               <a
                 href="#contact"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium tracking-[-0.01em] text-[#0B1D1E] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35)] transition-colors duration-150 hover:bg-[#DCEFEF]"
+                className="hero-btn-primary inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-medium tracking-[-0.01em] text-[#0B1D1E] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35)] transition-colors duration-150 hover:bg-[#DCEFEF]"
               >
                 <span>Start a project</span>
-                <ArrowUpRight className="size-4" aria-hidden="true" />
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </a>
 
               <a
                 href="#architecture"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-white/10 px-6 py-3 text-sm font-medium tracking-[-0.01em] text-white backdrop-blur-md transition-colors duration-150 hover:bg-white/15"
+                className="hero-btn-secondary inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-2.5 text-xs font-medium tracking-[-0.01em] text-white backdrop-blur-md transition-colors duration-150 hover:bg-white/15"
               >
                 <span>Explore disciplines</span>
               </a>
