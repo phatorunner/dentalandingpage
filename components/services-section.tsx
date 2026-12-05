@@ -1,6 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { SERVICE_PAGES } from "@/lib/services";
+
+const CARD_BG =
+  "linear-gradient(135deg, #0B1D1E 0%, #0B2324 18%, #0B2A2C 32%, #0B3133 44%, #0F4849 58%, #155F5F 72%, #27A09B 86%, #8CE0DA 100%)";
 
 export function ServicesSection() {
   return (
@@ -31,27 +33,9 @@ export function ServicesSection() {
             <Link
               key={service.slug}
               href={service.href}
-              className="group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[12px] bg-[#0B2224] p-5 text-left text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6468] sm:min-h-[420px] lg:min-h-[450px]"
+              className="group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[12px] text-left text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A6468] sm:min-h-[420px] lg:min-h-[450px] p-5"
+              style={{ background: CARD_BG }}
             >
-              <Image
-                src={service.image}
-                alt={service.title}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover transition-[filter] duration-300 group-hover:brightness-105"
-              />
-
-              {/* Subtle bottom progressive blur + clean dark scrim for text legibility */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 backdrop-blur-[8px]"
-                style={{
-                  WebkitMaskImage:
-                    "linear-gradient(to top, black 0%, black 18%, transparent 44%)",
-                  maskImage:
-                    "linear-gradient(to top, black 0%, black 18%, transparent 44%)",
-                }}
-              />
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"

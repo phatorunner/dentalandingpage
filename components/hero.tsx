@@ -42,7 +42,7 @@ export function Hero() {
     <section aria-labelledby="hero-heading" className="pb-3 sm:pb-4">
       <div className="relative flex min-h-[696px] w-full items-center overflow-hidden rounded-b-[14px] bg-[#0B2224] px-5 pt-24 pb-12 text-white shadow-[0_10px_28px_-14px_rgba(11,34,36,0.16)] sm:min-h-[768px] sm:rounded-b-[18px] sm:px-0 sm:pt-28 sm:pb-16 lg:min-h-[816px] lg:pt-32 lg:pb-20">
         <Grainient
-          className="absolute inset-0 rounded-[inherit]"
+          className="absolute inset-0 rounded-[inherit] pointer-events-none"
           colors={HERO_GRADIENT.colors}
           angle={HERO_GRADIENT.angle}
           flow={HERO_GRADIENT.flow}
