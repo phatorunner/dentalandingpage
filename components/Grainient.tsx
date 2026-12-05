@@ -10,8 +10,14 @@ const STIR_LIFE = 1.3;
 const STIR_STEP = 0.06;
 const TWIRL_LIFE = 2.6;
 const INTRO_SECONDS = 1.6;
-const DEFAULT_COLORS = ['#120f17', '#2a0f0a', '#9a3412', '#f97316', '#fed7aa'];
-const TYPES = { linear: 0, radial: 1 };
+const DEFAULT_COLORS: readonly string[] = [
+  '#120f17',
+  '#2a0f0a',
+  '#9a3412',
+  '#f97316',
+  '#fed7aa',
+];
+const TYPES = { linear: 0, radial: 1 } as const;
 const LIFT = 0.2;
 
 const VERTEX = `#version 300 es
@@ -199,15 +205,16 @@ void main() {
   outColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }`;
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const clampValue = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
 
-const toLinear = (value) =>
+const toLinear = (value: number) =>
   value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 
-const toLab = ([r, g, b]) => {
-  const lr = toLinear(r);
-  const lg = toLinear(g);
-  const lb = toLinear(b);
+const toLab = (rgb: readonly [number, number, number]): [number, number, number] => {
+  const lr = toLinear(rgb[0]);
+  const lg = toLinear(rgb[1]);
+  const lb = toLinear(rgb[2]);
   const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
   const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
   const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
@@ -218,7 +225,16 @@ const toLab = ([r, g, b]) => {
   ];
 };
 
-const compile = (gl, type, source) => {
+interface ProgramInfo {
+  program: WebGLProgram;
+  uniforms: Record<string, WebGLUniformLocation | null>;
+}
+
+const compile = (
+  gl: WebGLRenderingContext,
+  type: number,
+  source: string
+): WebGLShader | null => {
   const shader = gl.createShader(type);
   if (!shader) return null;
   gl.shaderSource(shader, source);
@@ -228,7 +244,10 @@ const compile = (gl, type, source) => {
   return null;
 };
 
-const link = (gl, fragmentSource) => {
+const link = (
+  gl: WebGLRenderingContext,
+  fragmentSource: string
+): ProgramInfo | null => {
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
   const program = gl.createProgram();
@@ -242,7 +261,7 @@ const link = (gl, fragmentSource) => {
     gl.deleteProgram(program);
     return null;
   }
-  const uniforms = {};
+  const uniforms: Record<string, WebGLUniformLocation | null> = {};
   const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(program, i);
@@ -252,6 +271,49 @@ const link = (gl, fragmentSource) => {
   }
   return { program, uniforms };
 };
+
+interface StirSample {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  grow: number;
+  done: boolean;
+}
+
+interface SpinSample {
+  x: number;
+  y: number;
+  age: number;
+  direction: number;
+}
+
+interface GrainientProps {
+  colors?: readonly string[];
+  type?: 'linear' | 'radial';
+  angle?: number;
+  bands?: number;
+  speed?: number;
+  flow?: number;
+  scale?: number;
+  softness?: number;
+  silk?: number;
+  grainAmount?: number;
+  grainSize?: number;
+  grainAnimated?: boolean;
+  contrast?: number;
+  saturation?: number;
+  variation?: number;
+  interactive?: boolean;
+  stir?: number;
+  clickSwirl?: boolean;
+  intro?: boolean;
+  lightMode?: boolean;
+  dpr?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}
 
 const Grainient = ({
   colors = DEFAULT_COLORS,
@@ -277,31 +339,33 @@ const Grainient = ({
   dpr,
   className = '',
   style,
-  ...rest
-}) => {
-  const containerRef = useRef(null);
-  const canvasRef = useRef(null);
-  const wakeRef = useRef(null);
-  const palette = (Array.isArray(colors) && colors.length ? colors : DEFAULT_COLORS)
-    .slice(0, MAX_COLORS);
+}: GrainientProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wakeRef = useRef<(() => void) | null>(null);
+
+  const palette = (Array.isArray(colors) && colors.length ? colors : DEFAULT_COLORS).slice(
+    0,
+    MAX_COLORS
+  );
   const settings = {
-    colors: palette.length > 1 ? palette : [palette[0], palette[0]],
+    colors: palette.length > 1 ? [...palette] : [palette[0], palette[0]],
     type: TYPES[type] ?? 0,
     angle,
-    bands: clamp(bands, 1, 8),
+    bands: clampValue(bands, 1, 8),
     speed: Math.max(0, speed),
-    flow: clamp(flow, 0, 3),
-    scale: clamp(scale, 0.25, 3),
-    softness: clamp(softness, 0, 1),
-    silk: clamp(silk, 0, 1),
-    grainAmount: clamp(grainAmount, 0, 0.5),
-    grainSize: clamp(grainSize, 0.5, 4),
+    flow: clampValue(flow, 0, 3),
+    scale: clampValue(scale, 0.25, 3),
+    softness: clampValue(softness, 0, 1),
+    silk: clampValue(silk, 0, 1),
+    grainAmount: clampValue(grainAmount, 0, 0.5),
+    grainSize: clampValue(grainSize, 0.5, 4),
     grainAnimated,
-    contrast: clamp(contrast, 0.2, 2),
-    saturation: clamp(saturation, 0, 2),
+    contrast: clampValue(contrast, 0.2, 2),
+    saturation: clampValue(saturation, 0, 2),
     variation: Math.max(0, variation),
     interactive,
-    stir: clamp(stir, 0, 2),
+    stir: clampValue(stir, 0, 2),
     clickSwirl,
     intro,
     lightMode,
@@ -313,13 +377,15 @@ const Grainient = ({
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl2', {
+    if (!container || !canvas) return undefined;
+
+    const gl = canvas.getContext('webgl2', {
       alpha: false,
       antialias: false,
       depth: false,
       stencil: false,
     });
-    if (!container || !canvas || !gl) return undefined;
+    if (!gl) return undefined;
 
     const field = link(gl, FIELD);
     const composite = link(gl, COMPOSITE);
@@ -337,19 +403,19 @@ const Grainient = ({
     const fieldSize = { width: 0, height: 0 };
 
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const colorCache = new Map();
-    const parse = (value) => {
+    const colorCache = new Map<string, [number, number, number]>();
+    const parse = (value: string): [number, number, number] => {
       const key = String(value);
       const cached = colorCache.get(key);
       if (cached) return cached;
-      let rgb = [0, 0, 0];
+      let rgb: [number, number, number] = [0, 0, 0];
       if (probe) {
         probe.clearRect(0, 0, 1, 1);
         probe.fillStyle = '#000000';
         probe.fillStyle = key;
         probe.fillRect(0, 0, 1, 1);
-        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
-        rgb = [r / 255, g / 255, b / 255];
+        const data = probe.getImageData(0, 0, 1, 1).data;
+        rgb = [data[0] / 255, data[1] / 255, data[2] / 255];
       }
       colorCache.set(key, rgb);
       return rgb;
@@ -361,8 +427,8 @@ const Grainient = ({
     const stirs = new Float32Array(MAX_STIRS * 4);
     const stirWeights = new Float32Array(MAX_STIRS);
     const twirls = new Float32Array(MAX_TWIRLS * 4);
-    const trail = [];
-    const spins = [];
+    const trail: StirSample[] = [];
+    const spins: SpinSample[] = [];
     const pointer = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5, vx: 0, inside: false, fresh: true };
     let paletteKey = '';
     let time = 0;
@@ -385,7 +451,7 @@ const Grainient = ({
         const blank = labs.map(([L]) => Math.abs(L - labs[0][0]) < 0.1);
         const tints = labs.filter((_, i) => !blank[i]).reverse();
         labs.forEach((_, i) => {
-          const [L, a, b] = blank[i] ? [1, 0, 0] : tints.shift();
+          const [L, a, b] = blank[i] ? [1, 0, 0] : tints.shift() ?? [0, 0, 0];
           ramp.set([L + (1 - L) * LIFT, a * (1 - LIFT), b * (1 - LIFT)], i * 3);
         });
       }
@@ -456,7 +522,7 @@ const Grainient = ({
       wake();
     };
 
-    const updateTouches = (dt, aspect) => {
+    const updateTouches = (dt: number, aspect: number) => {
       const s = settingsRef.current;
       const follow = 1 - Math.exp(-dt / 0.06);
       const px = pointer.sx;
@@ -516,11 +582,11 @@ const Grainient = ({
       }
     };
 
-    const frame = (now) => {
+    const frame = (now: number) => {
       raf = 0;
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
-      const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
+      const dt = last ? clampValue((now - last) / 1000, 0.001, 0.05) : 1 / 60;
       last = now;
       if (!reduce) time += dt * s.speed * 0.16;
       if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS);
@@ -540,11 +606,11 @@ const Grainient = ({
       else last = 0;
     };
 
-    function wake() {
+    const wake = (): void => {
       if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
-    }
+    };
 
-    const locate = (event) => {
+    const locate = (event: PointerEvent): void => {
       const rect = container.getBoundingClientRect();
       const x = (event.clientX - rect.left) / Math.max(1, rect.width);
       const y = 1 - (event.clientY - rect.top) / Math.max(1, rect.height);
@@ -558,12 +624,12 @@ const Grainient = ({
       }
     };
 
-    const onPointerMove = (event) => {
+    const onPointerMove = (event: PointerEvent): void => {
       locate(event);
       if (pointer.inside || trail.length) wake();
     };
 
-    const onPointerDown = (event) => {
+    const onPointerDown = (event: PointerEvent): void => {
       locate(event);
       const s = settingsRef.current;
       if (!pointer.inside || !s.clickSwirl || reduce) return;
@@ -577,11 +643,11 @@ const Grainient = ({
       wake();
     };
 
-    const onPointerLeave = () => {
+    const onPointerLeave = (): void => {
       pointer.inside = false;
     };
 
-    const onVisibility = () => {
+    const onVisibility = (): void => {
       last = 0;
       wake();
     };
@@ -630,7 +696,6 @@ const Grainient = ({
       ref={containerRef}
       className={`grainient-container${className ? ` ${className}` : ''}`}
       style={style}
-      {...rest}
     >
       <canvas ref={canvasRef} className="grainient-canvas" aria-hidden="true" />
     </div>

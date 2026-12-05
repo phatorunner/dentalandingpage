@@ -121,8 +121,8 @@ export function Navbar() {
           <div className="denta-brand-group">
             <Link href="/" className="denta-logo" aria-label="Denta home">
               <svg
-                width="20"
-                height="20"
+                width="22"
+                height="22"
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"
@@ -148,9 +148,10 @@ export function Navbar() {
               popoverTarget="denta-site-menu"
               popoverTargetAction="toggle"
               aria-controls="denta-site-menu"
+              aria-label="Menu"
             >
-              <Menu className="size-4" aria-hidden="true" />
-              <span>Menu</span>
+              <Menu className="size-[22px]" aria-hidden="true" />
+              <span className="sr-only">Menu</span>
             </button>
 
             <ul
@@ -171,7 +172,7 @@ export function Navbar() {
 
           <div className="denta-actions">
             <a href="tel:+15550194820" className="denta-cta">
-              <Phone className="size-3.5" aria-hidden="true" />
+              <Phone className="size-[22px]" aria-hidden="true" />
               <span>Call now</span>
             </a>
           </div>

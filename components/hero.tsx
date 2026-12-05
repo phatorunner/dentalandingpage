@@ -40,10 +40,10 @@ export function Hero() {
 
   return (
     <section aria-labelledby="hero-heading" className="pb-3 sm:pb-4">
-      <div className="relative flex min-h-[696px] w-full items-center overflow-hidden rounded-b-[14px] bg-[#0B2224] px-5 pt-24 pb-12 text-white shadow-[0_10px_28px_-14px_rgba(11,34,36,0.16)] sm:min-h-[768px] sm:rounded-b-[18px] sm:px-0 sm:pt-28 sm:pb-16 lg:min-h-[816px] lg:pt-32 lg:pb-20">
+      <div className="relative flex min-h-[696px] w-full items-center overflow-hidden rounded-b-[14px] bg-[#0B2224] px-5 pt-20 pb-12 text-white shadow-[0_10px_28px_-14px_rgba(11,34,36,0.16)] sm:min-h-[768px] sm:rounded-b-[18px] sm:px-0 sm:pt-28 sm:pb-16 lg:min-h-[816px] lg:pt-32 lg:pb-20">
         <Grainient
           className="absolute inset-0 rounded-[inherit] pointer-events-none"
-          colors={HERO_GRADIENT.colors}
+          colors={[...HERO_GRADIENT.colors]}
           angle={HERO_GRADIENT.angle}
           flow={HERO_GRADIENT.flow}
           silk={HERO_GRADIENT.silk}
@@ -54,7 +54,7 @@ export function Hero() {
           interactive={!prefersReduced}
           style={{ position: "absolute", inset: 0, zIndex: 0 }}
         />
-        <div className="relative z-10 mx-auto w-full max-w-[1400px] sm:pl-7 sm:pr-3 xl:pl-10 xl:pr-6">
+        <div className="relative z-10 mx-auto w-full max-w-[1400px] px-5 text-center sm:px-0 sm:pl-7 sm:pr-3 sm:text-left xl:pl-10 xl:pr-6">
           <div className="max-w-3xl">
             <motion.h1
               id="hero-heading"
@@ -72,7 +72,7 @@ export function Hero() {
 
             <motion.p
               {...fadeUp(0.12)}
-              className="mt-7 max-w-[52ch] text-pretty text-[clamp(0.9375rem,0.9rem+0.2vw,1.025rem)] leading-[1.35] text-[#B7D0D1]"
+              className="mt-7 mx-auto max-w-[52ch] text-pretty text-[clamp(0.8125rem,0.8rem+0.5vw,1rem)] leading-[1.35] text-[#B7D0D1] sm:mx-0"
             >
               Architectural design for clinic revamps, clinical equipment
               sourcing, complete rebranding, and bespoke websites — brought
@@ -81,7 +81,7 @@ export function Hero() {
 
             <motion.div
               {...fadeUp(0.18)}
-              className="mt-8 flex flex-wrap items-center gap-3"
+              className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:justify-start"
             >
               <a
                 href="#contact"
