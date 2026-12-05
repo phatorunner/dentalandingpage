@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  --bg: #F1FAF9;
+  --surface: #FFFFFF;
+  --ink: #0B1D1E;
+  --muted: #466163;
+  --accent: #0A6468;
+  --accent-bright: #0E8A8F;
+  --hairline: rgb(11 29 30 / 0.1);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-cursive: var(--font-cursive);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+}
+
+.font-cursive {
+  font-family: var(--font-cursive), cursive;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Infinite logo marquee */
+@keyframes denta-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.denta-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: denta-marquee 40s linear infinite;
+}
+
+.denta-marquee-track.denta-marquee-slow {
+  animation-duration: 58s;
+}
+
+.denta-marquee-viewport:hover .denta-marquee-track,
+.denta-marquee-viewport:focus-within .denta-marquee-track {
+  animation-play-state: paused;
+}
+
+.denta-marquee-viewport {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+}
+
+/* Accessible FAQ details/summary accordion */
+.faq-details summary {
+  list-style: none;
+}
+
+.faq-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-details .faq-icon::before,
+.faq-details .faq-icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 1.5px;
+  background-color: #8CE0DA;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.faq-details .faq-icon::after {
+  transform: rotate(90deg);
+}
+
+.faq-details[open] .faq-icon::after {
+  transform: rotate(0deg);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .faq-details .faq-icon::before,
+  .faq-details .faq-icon::after {
+    transition: none;
+  }
+
+  .denta-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .denta-marquee-duplicate {
+    display: none;
+  }
+}
