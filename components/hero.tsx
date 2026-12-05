@@ -2,15 +2,29 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-
-const PILLARS = [
-  { num: "01", title: "Architecture", detail: "Studio layouts & revamps" },
-  { num: "02", title: "Equipment", detail: "Turnkey clinical supply" },
-  { num: "03", title: "Rebranding", detail: "Identity & wayfinding" },
-  { num: "04", title: "Websites", detail: "Bespoke patient booking" },
-] as const;
+import Grainient from "./Grainient";
+import "./Grainient.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+const HERO_GRADIENT = {
+  colors: [
+    "#0B1D1E",
+    "#0B2324",
+    "#0B2A2C",
+    "#0B3133",
+    "#0F4849",
+    "#155F5F",
+    "#27A09B",
+    "#8CE0DA",
+  ],
+  angle: 110,
+  flow: 0.55,
+  silk: 0.15,
+  softness: 1,
+  grainAmount: 0.04,
+  grainSize: 1.3,
+} as const;
 
 export function Hero() {
   const prefersReduced = useReducedMotion();
@@ -26,8 +40,21 @@ export function Hero() {
 
   return (
     <section aria-labelledby="hero-heading" className="pb-3 sm:pb-4">
-      <div className="relative flex min-h-[580px] w-full items-center overflow-hidden rounded-b-[14px] border-x border-b border-[#0B1D1E]/10 bg-[#0B2224] px-5 pt-24 pb-12 text-white shadow-[0_10px_28px_-14px_rgba(11,34,36,0.16)] sm:min-h-[640px] sm:rounded-b-[18px] sm:px-0 sm:pt-28 sm:pb-16 lg:min-h-[680px] lg:pt-32 lg:pb-20">
-        <div className="mx-auto w-full max-w-[1400px] sm:pl-7 sm:pr-3 xl:pl-10 xl:pr-6">
+      <div className="relative flex min-h-[696px] w-full items-center overflow-hidden rounded-b-[14px] bg-[#0B2224] px-5 pt-24 pb-12 text-white shadow-[0_10px_28px_-14px_rgba(11,34,36,0.16)] sm:min-h-[768px] sm:rounded-b-[18px] sm:px-0 sm:pt-28 sm:pb-16 lg:min-h-[816px] lg:pt-32 lg:pb-20">
+        <Grainient
+          className="absolute inset-0 rounded-[inherit]"
+          colors={HERO_GRADIENT.colors}
+          angle={HERO_GRADIENT.angle}
+          flow={HERO_GRADIENT.flow}
+          silk={HERO_GRADIENT.silk}
+          softness={HERO_GRADIENT.softness}
+          grainAmount={HERO_GRADIENT.grainAmount}
+          grainSize={HERO_GRADIENT.grainSize}
+          speed={prefersReduced ? 0 : 1}
+          interactive={!prefersReduced}
+          style={{ position: "absolute", inset: 0, zIndex: 0 }}
+        />
+        <div className="relative z-10 mx-auto w-full max-w-[1400px] sm:pl-7 sm:pr-3 xl:pl-10 xl:pr-6">
           <div className="max-w-3xl">
             <motion.h1
               id="hero-heading"
@@ -71,25 +98,6 @@ export function Hero() {
                 <span>Explore disciplines</span>
               </a>
             </motion.div>
-
-            <motion.dl
-              {...fadeUp(0.24)}
-              className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/12 pt-6 sm:grid-cols-4"
-            >
-              {PILLARS.map((pillar) => (
-                <div key={pillar.num} className="flex flex-col gap-1">
-                  <dt className="flex items-center gap-2 text-xs font-medium text-white">
-                    <span className="font-mono text-[11px] text-[#8CE0DA]">
-                      {pillar.num}
-                    </span>
-                    <span>{pillar.title}</span>
-                  </dt>
-                  <dd className="text-xs leading-relaxed text-[#9EBAB9]">
-                    {pillar.detail}
-                  </dd>
-                </div>
-              ))}
-            </motion.dl>
           </div>
         </div>
       </div>
