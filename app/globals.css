@@ -39,6 +39,13 @@ body {
   outline-offset: 3px;
 }
 
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: none;
+}
+
 /* Infinite logo marquee */
 @keyframes denta-marquee {
   from {
